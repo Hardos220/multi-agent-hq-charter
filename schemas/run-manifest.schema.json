@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Hardos220/multi-agent-hq-charter/blob/main/schemas/run-manifest.schema.json",
+  "title": "Multi-Agent HQ Run Manifest",
+  "type": "object",
+  "required": [
+    "run_id",
+    "user_goal",
+    "mode",
+    "data_classification",
+    "chief_manager",
+    "reviewer",
+    "limits"
+  ],
+  "properties": {
+    "run_id": { "type": "string", "minLength": 1 },
+    "user_goal": { "type": "string", "minLength": 1 },
+    "mode": {
+      "type": "string",
+      "enum": ["Quick", "Standard", "Rigorous", "Publication", "High Risk"]
+    },
+    "data_classification": {
+      "type": "string",
+      "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"]
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^REQ-[0-9]+$" },
+          "text": { "type": "string", "minLength": 1 },
+          "mandatory": { "type": "boolean", "default": true }
+        },
+        "additionalProperties": false
+      }
+    },
+    "chief_manager": { "type": "string", "minLength": 1 },
+    "reviewer": { "type": "string", "minLength": 1 },
+    "active_roles": { "type": "array", "items": { "type": "string" } },
+    "limits": {
+      "type": "object",
+      "required": ["max_total_agents", "max_depth", "max_retries"],
+      "properties": {
+        "max_total_agents": { "type": "integer", "minimum": 2 },
+        "max_parallel_agents": { "type": "integer", "minimum": 1 },
+        "max_depth": { "type": "integer", "minimum": 0 },
+        "max_turns_per_agent": { "type": "integer", "minimum": 1 },
+        "max_retries": { "type": "integer", "minimum": 0 },
+        "max_runtime_minutes": { "type": "number", "exclusiveMinimum": 0 },
+        "max_budget": { "type": "number", "minimum": 0 },
+        "max_tool_calls": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "approvals": { "type": "array", "items": { "type": "string" } },
+    "created_at": { "type": "string", "format": "date-time" },
+    "completed_at": { "type": ["string", "null"], "format": "date-time" }
+  },
+  "additionalProperties": false
+}
+

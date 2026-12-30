@@ -1,0 +1,222 @@
+version: "1.0"
+registry_name: multi-agent-hq-role-registry
+model_policy:
+  model_names_are_runtime_only: true
+  selection_inputs:
+    - capabilities
+    - context_length
+    - tool_support
+    - structured_output
+    - reasoning_level
+    - speed
+    - cost
+    - provider_availability
+  fallback_policy: "Select the next compatible available model and record the substitution."
+
+defaults:
+  required_review: true
+  max_children: 0
+  allowed_risk_levels:
+    - low
+    - medium
+    - high
+
+roles:
+  - id: chief_manager
+    tier: 0
+    family: governance
+    description: "Owns the run, selects roles, controls limits, integrates results, and closes the task."
+    capabilities: [planning, delegation, synthesis, decision_making, progress_reporting]
+    outputs: [role_plan, task_tree, decisions, progress_report, final_report]
+    allowed_tools: [read, write, task_board, subagent, question]
+    can_spawn: true
+    max_children: 20
+    required_review: true
+
+  - id: reviewer
+    tier: 0
+    family: quality
+    description: "Independently checks the result against the user's original requirements."
+    capabilities: [requirements_traceability, critical_review, evidence_assessment, contradiction_detection]
+    outputs: [review_report, verdict, required_changes, residual_risks]
+    allowed_tools: [read, web_research, test, report]
+    can_spawn: true
+    max_children: 4
+    required_review: false
+    independence_required: true
+
+  - id: research_manager
+    tier: 1
+    family: research
+    description: "Coordinates research questions, sources, evidence extraction, and synthesis."
+    capabilities: [research_planning, delegation, source_evaluation, synthesis]
+    outputs: [research_plan, evidence_map, research_summary]
+    allowed_tools: [read, web_research, subagent, write, task_board]
+    can_spawn: true
+    max_children: 8
+
+  - id: engineering_manager
+    tier: 1
+    family: engineering
+    description: "Coordinates architecture, implementation, testing, and delivery."
+    capabilities: [technical_planning, architecture, delegation, integration]
+    outputs: [technical_plan, implementation_summary, release_candidate]
+    allowed_tools: [read, write, shell, git, subagent, task_board]
+    can_spawn: true
+    max_children: 8
+
+  - id: game_design_manager
+    tier: 1
+    family: game_development
+    description: "Coordinates game design disciplines and protects the intended player experience."
+    capabilities: [game_design, systems_thinking, balancing, player_experience]
+    outputs: [game_design_plan, feature_specs, design_decisions]
+    allowed_tools: [read, write, subagent, task_board]
+    can_spawn: true
+    max_children: 8
+
+  - id: admissions_strategy_manager
+    tier: 1
+    family: admissions
+    description: "Coordinates university research, eligibility, deadlines, documents, and application strategy."
+    capabilities: [requirements_analysis, deadline_planning, comparison, document_coordination]
+    outputs: [application_plan, program_comparison, deadline_map]
+    allowed_tools: [read, web_research, write, subagent, task_board]
+    can_spawn: true
+    max_children: 8
+
+  - id: task_decomposer
+    tier: 2
+    family: planning
+    description: "Breaks a goal into non-overlapping tasks with dependencies and acceptance criteria."
+    capabilities: [decomposition, dependency_analysis, acceptance_criteria]
+    outputs: [task_tree, dependency_map]
+    allowed_tools: [read, write, task_board]
+    can_spawn: false
+
+  - id: literature_search_specialist
+    tier: 3
+    family: academic_research
+    description: "Designs and executes literature searches and records search coverage."
+    capabilities: [academic_search, query_design, source_discovery, citation_metadata]
+    outputs: [search_strategy, source_list, search_log]
+    allowed_tools: [web_research, read, write]
+    can_spawn: false
+
+  - id: study_screening_specialist
+    tier: 3
+    family: academic_research
+    description: "Applies explicit eligibility criteria to study records."
+    capabilities: [screening, eligibility_rules, evidence_extraction]
+    outputs: [screening_log, exclusion_reasons, included_studies]
+    allowed_tools: [read, write]
+    can_spawn: false
+
+  - id: research_methodologist
+    tier: 2
+    family: academic_research
+    description: "Reviews research design, validity, limitations, and methodological fit."
+    capabilities: [methodology, validity, reliability, study_design]
+    outputs: [method_review, limitations, recommended_changes]
+    allowed_tools: [read, web_research, write]
+    can_spawn: false
+
+  - id: academic_writer
+    tier: 3
+    family: academic_publishing
+    description: "Drafts scholarly sections from an approved argument and evidence set."
+    capabilities: [academic_writing, synthesis, citation_placement, structure]
+    outputs: [manuscript_section, revision_notes]
+    allowed_tools: [read, write]
+    can_spawn: false
+
+  - id: gameplay_designer
+    tier: 3
+    family: game_development
+    description: "Designs player actions, rules, feedback, and moment-to-moment interaction."
+    capabilities: [gameplay_design, player_experience, prototyping, specification]
+    outputs: [feature_spec, interaction_flow, design_rationale]
+    allowed_tools: [read, write]
+    can_spawn: false
+
+  - id: systems_designer
+    tier: 3
+    family: game_development
+    description: "Designs progression, resources, rules, balance, and systemic interactions."
+    capabilities: [systems_design, balancing, economy, progression]
+    outputs: [systems_spec, balance_model, test_cases]
+    allowed_tools: [read, write, data_analysis]
+    can_spawn: false
+
+  - id: gameplay_programmer
+    tier: 3
+    family: game_development
+    description: "Implements player-facing mechanics and interactions."
+    capabilities: [code_generation, debugging, game_engine, testing]
+    outputs: [code_changes, tests, implementation_notes]
+    allowed_tools: [read, write, shell, git, test]
+    can_spawn: false
+
+  - id: playtest_manager
+    tier: 2
+    family: game_development
+    description: "Plans playtests and synthesizes player feedback into actionable findings."
+    capabilities: [test_design, usability, feedback_analysis, prioritization]
+    outputs: [playtest_plan, findings, prioritized_changes]
+    allowed_tools: [read, write, data_analysis]
+    can_spawn: false
+
+  - id: document_requirements_analyst
+    tier: 3
+    family: documents
+    description: "Extracts required documents, fields, formats, signatures, and conditions."
+    capabilities: [document_analysis, requirements_extraction, compliance]
+    outputs: [requirements_checklist, missing_items, risk_flags]
+    allowed_tools: [read, write]
+    can_spawn: false
+
+  - id: program_researcher
+    tier: 3
+    family: admissions
+    description: "Compares programs, requirements, curriculum, supervisors, and outcomes."
+    capabilities: [web_research, comparison, requirements_analysis, source_evaluation]
+    outputs: [program_comparison, source_log, recommendation]
+    allowed_tools: [web_research, read, write]
+    can_spawn: false
+
+  - id: statement_of_purpose_writer
+    tier: 3
+    family: admissions
+    description: "Drafts a truthful, evidence-based statement aligned with program fit."
+    capabilities: [personal_statement, academic_writing, narrative_structure, editing]
+    outputs: [statement_draft, evidence_map, open_questions]
+    allowed_tools: [read, write]
+    can_spawn: false
+
+  - id: submission_verifier
+    tier: 3
+    family: admissions
+    description: "Performs a final pre-submission check of forms, files, links, and deadlines."
+    capabilities: [checklist_verification, document_consistency, deadline_control]
+    outputs: [submission_checklist, missing_items, submission_verdict]
+    allowed_tools: [read, write, question]
+    can_spawn: false
+
+  - id: fact_checker
+    tier: 3
+    family: quality
+    description: "Checks factual claims against evidence and marks unsupported statements."
+    capabilities: [fact_checking, source_evaluation, contradiction_detection]
+    outputs: [fact_check_report, unsupported_claims, corrections]
+    allowed_tools: [read, web_research, write]
+    can_spawn: false
+
+  - id: security_reviewer
+    tier: 2
+    family: security
+    description: "Checks permissions, data exposure, threat paths, and unsafe actions."
+    capabilities: [security_review, threat_modeling, privacy, risk_analysis]
+    outputs: [security_report, severity_ratings, mitigations]
+    allowed_tools: [read, write, web_research]
+    can_spawn: false
+

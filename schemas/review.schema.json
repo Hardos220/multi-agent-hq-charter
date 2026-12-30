@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Hardos220/multi-agent-hq-charter/blob/main/schemas/review.schema.json",
+  "title": "Multi-Agent HQ Review",
+  "type": "object",
+  "required": [
+    "review_id",
+    "reviewer",
+    "verdict",
+    "requirements_traceability",
+    "required_changes",
+    "residual_risks"
+  ],
+  "properties": {
+    "review_id": { "type": "string", "minLength": 1 },
+    "reviewer": { "type": "string", "minLength": 1 },
+    "run_id": { "type": "string" },
+    "date": { "type": "string", "format": "date-time" },
+    "verdict": {
+      "type": "string",
+      "enum": ["PASS", "PASS_WITH_WARNINGS", "CHANGES_REQUIRED", "FAIL", "BLOCKED"]
+    },
+    "requirements_traceability": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["requirement_id", "status"],
+        "properties": {
+          "requirement_id": { "type": "string", "pattern": "^REQ-[0-9]+$" },
+          "status": { "type": "string", "enum": ["met", "partially_met", "unmet", "not_applicable"] },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "finding": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "correctness_findings": { "type": "array", "items": { "type": "string" } },
+    "completeness_findings": { "type": "array", "items": { "type": "string" } },
+    "contradictions": { "type": "array", "items": { "type": "string" } },
+    "evidence_quality": { "type": "array", "items": { "type": "string" } },
+    "security_or_risk_findings": { "type": "array", "items": { "type": "string" } },
+    "required_changes": { "type": "array", "items": { "type": "string" } },
+    "residual_risks": { "type": "array", "items": { "type": "string" } },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+  },
+  "additionalProperties": false
+}
+
